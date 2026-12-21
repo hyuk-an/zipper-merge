@@ -188,7 +188,7 @@ footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
 
 <footer class="band"><div class="wrap"><p>KDI 정책 아이디어 제안 「고속도로 합류차선 지퍼식 합류 도입」 첨부용 구현도</p></div></footer>
 
-<script src="engine.js"></script>
+<script src="engine.js?v=3"></script>
 <script>
 {
 const {W,H,GX,MY,RY,LEN}=ZipK;
@@ -251,8 +251,8 @@ function View(cv,opt){
    ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-60,170);ctx.lineTo(DASH,170);ctx.stroke();
    ctx.lineWidth=2.5;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(DASH,170);ctx.lineTo(GX,170);ctx.stroke();ctx.setLineDash([]);
    for(const x of[130,280,430])arrow(x,195,0,'rgba(255,255,255,.85)');
-   arrow(DASH+30,145,0,'#f2b705');arrow(DASH+80,145,0,'#f2b705');
-   arrow(DASH+55,195,-0.5,'#f2b705');arrow(DASH+97,190,-0.5,'#f2b705');
+   arrow(DASH+30,145,0,'rgba(242,183,5,.45)');arrow(DASH+80,145,0,'rgba(242,183,5,.45)');
+   arrow(DASH+55,195,-0.5,'rgba(242,183,5,.45)');arrow(DASH+97,190,-0.5,'rgba(242,183,5,.45)');
   }else{
    ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(-60,170);ctx.lineTo(GX,170);ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle='rgba(251,146,60,.10)';ctx.fillRect(GX-470,170,380,50);
