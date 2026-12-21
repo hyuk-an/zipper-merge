@@ -110,15 +110,15 @@ footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
   <p>전기 설비 없이 표지 교체와 차선 도색만으로 시행. 표지는 사전 예고, 노면 표시는 교대 위치 표시.</p>
   <div class="kit">
    <figure class="sign">
-    <svg viewBox="0 0 220 250" role="img" aria-label="파란 사각형 지시표지에 흰색으로 두 차로가 한 차로로 합쳐지는 화살표가 그려져 있고, 아래 흰 보조표지에 교대 합류라는 문구가 있다.">
+    <svg viewBox="0 0 220 250" role="img" aria-label="초록 사각형 표지에 흰색으로 두 차로가 한 차로로 합쳐지는 화살표가 그려져 있고, 아래 흰 보조표지에 교대 합류라는 문구가 있다.">
      <rect x="20" y="4" width="180" height="180" rx="22" fill="#fff" stroke="#c7c7cc" stroke-width="1"/>
-     <rect x="27" y="11" width="166" height="166" rx="17" fill="#0b5cad"/>
+     <rect x="27" y="11" width="166" height="166" rx="17" fill="#0a6b45"/>
      <path d="M72 158V122L110 90L148 122V158M110 90V64" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
      <path d="M110 26L82 66H138Z" fill="#fff"/>
      <rect x="12" y="196" width="196" height="46" rx="3" fill="#fff" stroke="#1d1d1f" stroke-width="2.5"/>
      <text x="110" y="226" fill="#1d1d1f" font-size="21" font-weight="800" text-anchor="middle">교대 합류</text>
     </svg>
-    <figcaption>교대 합류 표지 시안. 파란 바탕 지시표지에 흰 그림, 아래 보조표지에 "교대 합류".</figcaption>
+    <figcaption>교대 합류 표지 시안. 고속도로 안내표지처럼 초록 바탕에 흰 그림, 아래 보조표지에 "교대 합류".</figcaption>
    </figure>
    <figure>
     <svg viewBox="0 0 680 250" role="img" aria-label="위에서 본 노면 표시: 합류차선과 본선 사이는 실선이고 합류차선 바닥에 직진 화살표가 있다. 끝 구간만 점선이고 양쪽 차로에 엇갈린 노란 화살표가 있다.">
@@ -225,7 +225,7 @@ function View(cv,opt){
  function zipSign(x,y){
   ctx.fillStyle='#4a5157';ctx.fillRect(x-2,y+2,4,40);
   ctx.fillStyle='#fff';rr(x-30,y-14,60,26,4);ctx.fill();
-  ctx.fillStyle='#0b5cad';rr(x-28.5,y-12.5,57,23,3);ctx.fill();
+  ctx.fillStyle='#0a6b45';rr(x-28.5,y-12.5,57,23,3);ctx.fill();
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';ctx.fillText('교대 합류',x,y-0.5);
  }
  function yieldSign(x,y){
