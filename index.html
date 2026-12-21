@@ -148,7 +148,7 @@ footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
     <svg viewBox="0 0 220 240" role="img" aria-label="초록 바탕에 흰 그림: 아래에서 두 줄로 오던 차가 위에서 한 대씩 엇갈려 한 줄이 되고, 아래에 끝까지 가서 교대라는 문구가 있다.">
      <rect x="4" y="4" width="212" height="232" rx="14" fill="#0a6b45"/>
      <rect x="12" y="12" width="196" height="216" rx="9" fill="none" stroke="#fff" stroke-width="3"/>
-     <path d="M66 186V128L90 96V28M154 186V128L130 96V28" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+     <path d="M66 186V128L90 96V28M154 186V128L130 96V28" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M110 186V132" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/>
      <g fill="#fff">
       <rect x="76" y="160" width="24" height="18" rx="4"/><rect x="76" y="134" width="24" height="18" rx="4"/>
       <rect x="120" y="160" width="24" height="18" rx="4"/><rect x="120" y="134" width="24" height="18" rx="4"/>
@@ -319,11 +319,17 @@ function View(cv,opt){
   ctx.fillStyle='rgba(20,28,36,.45)';rr(-LEN/2+3,-5,4,10,1.5);ctx.fill();
   ctx.restore();
  }
- function zipSign(x,y){
+ function zipSign(px,py){
+  ctx.save();ctx.translate(px,py);ctx.scale(1.2,1.2);const x=0,y=0;
   ctx.fillStyle='#4a5157';ctx.fillRect(x-2,y+30,4,24);
-  ctx.fillStyle='#0a6b45';rr(x-26,y-30,52,60,5);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(x-22,y-26,44,52,3);ctx.stroke();
+  ctx.fillStyle='#0a6b45';rr(x-26,y-30,52,60,6);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(x-23,y-27,46,54,4);ctx.stroke();
+  ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+  ctx.moveTo(x-16,y+24);ctx.lineTo(x-16,y+8);ctx.lineTo(x-7,y-4);ctx.lineTo(x-7,y-24);
+  ctx.moveTo(x+16,y+24);ctx.lineTo(x+16,y+8);ctx.lineTo(x+7,y-4);ctx.lineTo(x+7,y-24);ctx.stroke();
+  ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y+24);ctx.lineTo(x,y+9);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#fff';
-  for(const [cx,cy] of[[-9,16],[-9,6],[9,16],[9,6],[2,-4],[-2,-12],[2,-20]])ctx.fillRect(x+cx-4,y+cy-3,8,6);
+  for(const [cx,cy] of[[-8,16],[8,16],[-2.5,-8],[2.5,-18]]){rr(x+cx-3.5,y+cy-4,7,8,1.5);ctx.fill();}
+  ctx.restore();
  }
  function yieldSign(x,y){
   ctx.fillStyle='#4a5157';ctx.fillRect(x-2,y+14,4,24);
@@ -360,7 +366,7 @@ function View(cv,opt){
   for(const q of[2,1,0])for(const c of sim.cars[q])car(c);
   if(zipRule){
    zipSign(GX-20,262);
-   if(!opt.compact){zipSign(240,66);txt('교대 합류 표지 (예고)',282,66,12,'#aab3bb','left');txt('교대 합류 표지',GX+16,262,12,'#aab3bb','left');
+   if(!opt.compact){zipSign(240,66);txt('교대 합류 표지 (예고)',290,66,12,'#aab3bb','left');txt('교대 합류 표지',GX+20,262,12,'#aab3bb','left');
     txt('실선: 중간 끼어들기 금지',DASH-150,238,12,'#e9edf0','center',700);txt('끝 점선: 여기서만 교대',DASH+55,104,12,'#f2b705','center',700);}
   }else{
    yieldSign(GX-20,262);
