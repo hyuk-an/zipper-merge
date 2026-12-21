@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지퍼식 합류 구현도</title>
+<meta name="claude:search" content="고속도로 합류차선 끝에서 두 차로가 한 대씩 번갈아 들어가는 지퍼식 합류를, 그림 표지와 페인트 노면 표시, 도로교통법 개정으로 저비용에 도입하자는 제안의 구현도. 차들이 움직이는 도로 애니메이션으로 지금의 중간중간 끼어들기 방식과 지퍼식을 바꿔 보거나 나란히 비교할 수 있다. 표지·노면 표시 시안, 배치안, 해외 사례, 법 개정표, 보완책, 복사할 수 있는 제안서 초안이 있다. 교대 합류, 지퍼 룰, 동적 지연 합류와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15191c,#e8ebed);--mute:light-dark(#56606a,#9aa4ad);--line:light-dark(#e2e6ea,#2a3035);--panel:light-dark(#f3f5f6,#1a1e21);--sign:#0a6b45;--signInk:light-dark(#0a6b45,#4cc98d);--amber:#f2b705;--go:#2fd27a;--road:#1b1f22;--bad:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.12;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,34px);font-weight:900;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:var(--road);color:#eef1f3;padding-bottom:28px}
+.hero .lede{color:#c3cbd2;font-size:17px;margin:14px 0 22px}
+.hero .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,#play{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #475058;background:transparent;color:#e8ecef;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#16191b;font-weight:700}
+.seg button.old[aria-pressed=true]{background:#fb923c;border-color:#fb923c}
+.seg .div{width:1px;background:#475058;margin:6px 4px}
+#play{margin-left:auto}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.sim{margin:0;border-radius:14px;overflow:hidden;background:#15181b;border:1px solid #2c3237}
+canvas{display:block;width:100%}
+.live{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
+#status{color:#e8ecef;font-size:16px;margin:0}
+#status b{color:var(--amber)}
+.seqlab{font-size:13px;color:#9aa4ad;margin-bottom:6px}
+#seq{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:13px;padding:2px 8px;border-radius:6px;font-weight:700}
+.chip.m{background:#e9edf0;color:#1b1f22}.chip.r{background:#f29e4c;color:#1b1f22}
+.legend{font-size:13px;color:#9aa4ad;margin-top:10px}
+nav.scroll{display:flex;gap:6px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;background:var(--panel)}
+nav.scroll a:hover{background:var(--line)}
+.scroll{overflow-x:auto}
+.alt{background:var(--panel)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:28px;margin-top:20px;align-items:start}
+.kit svg{display:block;width:100%;height:auto;color:var(--ink)}
+.kit .sign svg{max-width:260px}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:700}
+tr.ours td{background:light-dark(#e7f4ec,#10261b)}
+.pair{display:grid;gap:22px;margin-top:20px}
+.pane h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.pane h3 span{font-size:14px;font-weight:500;color:var(--mute)}
+.pane .sim{margin-top:6px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.meter .tr{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .fill{height:100%;border-radius:6px;transition:width .5s}
+.meter b{color:var(--ink);font-size:15px;text-align:right}
+.verdict,.place,.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.verdict div,.opts div{border-top:2px solid var(--ink);padding-top:10px}
+.place div{border-top:2px solid var(--sign);padding-top:10px}
+.verdict .k,.place .d{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.15}
+.place .d{color:var(--signInk)}
+.verdict p,.place p,.opts p{font-size:15px;color:var(--mute);margin-top:4px}
+.place strong{color:var(--ink);display:block}
+.opts .tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--line);color:var(--mute);margin-bottom:6px}
+.opts .main .tag{background:var(--sign);color:#fff}
+.note{font-size:13.5px;color:var(--mute)}
+#copy{font:inherit;font-size:15px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--sign);color:#fff;font-weight:700;cursor:pointer}
+pre#draftText{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 "Noto Sans KR",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:14px;max-width:80ch}
+footer{border-top:1px solid var(--line)}
+footer p{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:700px){.live,.kit{grid-template-columns:minmax(0,1fr)}#play{margin-left:0}.meter{grid-template-columns:6em minmax(0,1fr) 6.5em}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font-weight:500;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.meter .fill{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>지퍼식 합류 구현도</h1>
+  <p class="lede">표지판 몇 개와 페인트, 법 한 줄로 "끝까지 가서 한 대씩 번갈아"를 정착시키는 안이에요. 지금의 중간중간 끼어들기와 바꿔 가며 볼 수 있어요.</p>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="방식 선택">
+    <button id="m-now" class="old" data-m="now" aria-pressed="false">지금 방식</button>
+    <span class="div" aria-hidden="true"></span>
+    <button id="m-jam" data-m="jam" aria-pressed="true">지퍼식 · 막힐 때</button>
+    <button id="m-free" data-m="free" aria-pressed="false">지퍼식 · 안 막힐 때</button>
+   </div>
+   <button id="play" aria-pressed="true">일시정지</button>
+  </div>
+  <figure class="sim">
+   <canvas id="cv" role="img" aria-label="본선과 합류차선이 합류 지점으로 달리는 도로 애니메이션. 지퍼식에서는 실선 구간에서 아무도 끼어들지 않고 끝 점선 구간에서 한 대씩 번갈아 들어가며, 지금 방식에서는 합류차선 차들이 여기저기서 끼어든다."></canvas>
+  </figure>
+  <div class="live">
+   <p id="status" aria-live="polite"></p>
+   <div>
+    <div class="seqlab">합류 지점을 지난 순서 (최근 → 오른쪽)</div>
+    <div id="seq"></div>
+   </div>
+  </div>
+  <p class="legend">흰 차는 본선, 주황 차는 합류차선 차예요. 애니메이션은 개념 설명용이라 실제 거리·속도와는 달라요.</p>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="목차">
+ <a href="#vs">지금 방식과 대조</a><a href="#kit">표지·노면 시안</a><a href="#place">배치안</a><a href="#abroad">해외 사례</a><a href="#law">법 개정</a><a href="#more">보완책</a><a href="#draft">제안서 초안</a>
+</nav>
+
+<section class="band" id="vs">
+ <div class="wrap">
+  <h2>같은 차가 들어와도 지퍼식은 줄이 짧아요</h2>
+  <p>위아래 두 도로에 똑같은 차가 똑같은 간격으로 들어와요. 지금 방식은 합류차선 차들이 끝나기 한참 전부터 여기저기서 끼어들어 본선 한 줄로 몰리고, 합류 지점 쪽 합류차선은 비어요.</p>
+  <div class="pair">
+   <div class="pane">
+    <h3>지금 방식 <span>점선 차선 + '양보' 표지, 아무 데서나 끼어들기</span></h3>
+    <figure class="sim"><canvas id="cvA" role="img" aria-label="지금 방식: 합류차선 차들이 여러 곳에서 본선으로 끼어들어 본선 줄이 길고, 합류 지점 쪽 합류차선은 비어 있다."></canvas></figure>
+    <div class="meter"><span>정체 줄 길이</span><div class="tr"><div class="fill" id="qA" style="background:var(--bad)"></div></div><b id="qAt"></b></div>
+   </div>
+   <div class="pane">
+    <h3>지퍼식 <span>실선으로 끝까지 가서, 끝 점선에서 한 대씩 교대</span></h3>
+    <figure class="sim"><canvas id="cvB" role="img" aria-label="지퍼식: 두 차로가 합류 지점까지 채워져 있고, 끝 점선 구간에서 한 대씩 교대로 들어가 줄이 짧다."></canvas></figure>
+    <div class="meter"><span>정체 줄 길이</span><div class="tr"><div class="fill" id="qB" style="background:var(--sign)"></div></div><b id="qBt"></b></div>
+   </div>
+  </div>
+  <div class="verdict">
+   <div><div class="k">줄 길이가 짧아요</div><p>같은 차가 두 차로에 나눠 서니 정체 꼬리가 덜 뒤로 늘어나요. 뒤쪽 나들목이나 다른 진입로까지 막힐 일이 줄어요.</p></div>
+   <div><div class="k">끼어드는 곳이 한 곳</div><p>지금은 합류차선 곳곳에서 끼어들어 본선이 그때마다 브레이크를 밟아요. 지퍼식은 끝 점선 구간에서만 들어가요.</p></div>
+   <div><div class="k">통과 대수는 비슷해요</div><p>한 차로로 빠져나가는 양은 어느 방식이든 비슷해요. 바뀌는 건 줄 길이, 급정거, 그리고 "누가 먼저냐" 시비예요.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">줄 길이는 화면 속 시뮬레이션에서 잰 값이라 실제 도로와는 달라요. 두 방식의 차이를 보여 주는 용도예요.</p>
+ </div>
+</section>
+
+<section class="band alt" id="kit">
+ <div class="wrap">
+  <h2>그림 표지 하나, 페인트 몇 줄이면 돼요</h2>
+  <p>전기 설비가 없어요. 지금 있는 '양보' 표지를 바꿔 달고 차선을 다시 칠하는 게 전부예요. 표지는 멀리서 미리 알려 주고, 페인트는 합류 지점에서 "여기서 번갈아"를 보여 줘서 둘은 역할이 달라요.</p>
+  <div class="kit">
+   <figure class="sign">
+    <svg viewBox="0 0 220 240" role="img" aria-label="초록 바탕에 흰 그림: 아래에서 두 줄로 오던 차가 위에서 한 대씩 엇갈려 한 줄이 되고, 아래에 끝까지 가서 교대라는 문구가 있다.">
+     <rect x="4" y="4" width="212" height="232" rx="14" fill="#0a6b45"/>
+     <rect x="12" y="12" width="196" height="216" rx="9" fill="none" stroke="#fff" stroke-width="3"/>
+     <path d="M66 186V128L90 96V28M154 186V128L130 96V28" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+     <g fill="#fff">
+      <rect x="76" y="160" width="24" height="18" rx="4"/><rect x="76" y="134" width="24" height="18" rx="4"/>
+      <rect x="120" y="160" width="24" height="18" rx="4"/><rect x="120" y="134" width="24" height="18" rx="4"/>
+      <rect x="102" y="100" width="24" height="18" rx="4"/><rect x="94" y="74" width="24" height="18" rx="4"/><rect x="102" y="48" width="24" height="18" rx="4"/>
+     </g>
+     <text x="110" y="212" fill="#fff" font-size="19" font-weight="900" text-anchor="middle">끝까지 가서 교대</text>
+    </svg>
+    <figcaption>교대 합류 표지 시안. 색 없이 흰색 한 가지로, 위쪽 차가 좌우로 엇갈리는 위치만으로 "한 대씩 번갈아"를 보여 줘요.</figcaption>
+   </figure>
+   <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-label="위에서 본 노면 표시: 합류차선과 본선 사이는 실선이고 합류차선 바닥에 끝까지 글자와 직진 화살표가 있다. 끝 구간만 점선이고 양쪽 차로에 엇갈린 노란 화살표가 있다.">
+     <rect x="0" y="50" width="680" height="50" fill="#2b3034"/>
+     <rect x="0" y="100" width="520" height="50" fill="#2b3034"/>
+     <polygon points="520,100 590,100 520,150" fill="#2b3034"/>
+     <line x1="0" y1="50" x2="680" y2="50" stroke="#e9edf0" stroke-width="2"/>
+     <polyline points="0,150 520,150 590,100 680,100" fill="none" stroke="#e9edf0" stroke-width="2"/>
+     <line x1="0" y1="100" x2="430" y2="100" stroke="#e9edf0" stroke-width="4"/>
+     <line x1="430" y1="100" x2="520" y2="100" stroke="#e9edf0" stroke-width="3" stroke-dasharray="10 8"/>
+     <text x="12" y="80" fill="#c3cbd2" font-size="13">본선</text><text x="12" y="130" fill="#f6b26b" font-size="13">합류차선</text>
+     <text x="140" y="131" fill="#fff" font-size="16" font-weight="900" text-anchor="middle">끝까지</text>
+     <polygon points="196,122 212,122 212,117 224,125 212,133 212,128 196,128" fill="#fff"/>
+     <text x="300" y="131" fill="#fff" font-size="16" font-weight="900" text-anchor="middle">끝까지</text>
+     <polygon points="366,122 382,122 382,117 394,125 382,133 382,128 366,128" fill="#fff"/>
+     <g fill="#f2b705">
+      <polygon points="436,72 452,72 452,67 464,75 452,83 452,78 436,78"/>
+      <polygon points="486,72 502,72 502,67 514,75 502,83 502,78 486,78"/>
+      <polygon points="452,122 468,122 468,117 480,125 468,133 468,128 452,128" transform="rotate(-30 466 125)"/>
+      <polygon points="494,122 510,122 510,117 522,125 510,133 510,128 494,128" transform="rotate(-30 508 125)"/>
+     </g>
+     <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".6"><line x1="100" y1="103" x2="100" y2="182"/><line x1="300" y1="140" x2="300" y2="206"/><line x1="475" y1="152" x2="475" y2="182"/></g>
+     <g fill="currentColor" font-size="13"><text x="40" y="196">실선: 중간에 끼어들면 위반</text><text x="240" y="222">'끝까지' 글자 + 직진 화살표</text><text x="440" y="196">끝 30~50m 점선 + 엇갈린 화살표</text><text x="440" y="214">여기서만 한 대씩 번갈아</text></g>
+    </svg>
+    <figcaption>노면 표시 시안 (위에서 본 그림). 지금은 끝까지 간 차가 '얌체'지만, 실선을 그으면 중간에 끼어든 차가 위반이 돼요.</figcaption>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="place">
+ <div class="wrap">
+  <h2>멀리서부터 알리고, 끝에서만 섞이게</h2>
+  <p>정체 때만 적용되는 규칙이라 평소엔 아무것도 바뀌지 않아요. 막혔을 때 운전자가 어디서 무엇을 해야 할지만 분명히 보여 줘요.</p>
+  <div class="place">
+   <div><div class="d">1km 앞</div><p><strong>교대 합류 표지 (예고)</strong>"합류 구간 · 끝까지 가서 교대". 정체가 잦은 곳은 기존 도로전광표지에도 같은 문구를 띄워요.</p></div>
+   <div><div class="d">실선 구간</div><p><strong>진로 변경 금지</strong>합류차선 바닥에 '끝까지' 글자와 직진 화살표를 반복해 칠해요.</p></div>
+   <div><div class="d">끝 30~50m</div><p><strong>점선 + 엇갈린 화살표</strong>여기서만 합류해요. 본선과 합류차선 바닥에 화살표를 지퍼 이빨처럼 엇갈리게 칠해요.</p></div>
+   <div><div class="d">합류 지점</div><p><strong>교대 합류 표지</strong>'양보' 표지를 떼고 이 표지로 바꿔요.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">거리는 예시예요. 설계 속도와 진입로 길이에 맞춰 조정해야 해요.</p>
+ </div>
+</section>
+
+<section class="band alt" id="abroad">
+ <div class="wrap">
+  <h2>해외도 기본은 법과 표지판이에요</h2>
+  <p>차 한 대 한 대를 보고 순서를 정해 주는 신호를 다는 나라는 찾기 어려워요. 대부분 법으로 규칙을 정하고 표지로 알려요.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>방식</th><th>무엇을 쓰나</th><th>장비</th></tr></thead>
+   <tbody>
+    <tr><td>독일 · 오스트리아 · 스위스</td><td>법에 지퍼식 합류 의무 (독일 StVO 제7조 제4항) + "200m 앞에서 지퍼식 합류" 같은 보조판</td><td>없음. 고정 표지만</td></tr>
+    <tr><td>영국 · 네덜란드</td><td>"Merge in turn"(차례로 합류) 표지, 운전 교육</td><td>없음</td></tr>
+    <tr><td>미국 · 공사 구간</td><td>동적 지연 합류: 막히면 "USE BOTH LANES", "TAKE TURNS / MERGE HERE" 전광판</td><td>센서 + 이동식 전광판</td></tr>
+    <tr><td>램프 미터링 (미국·호주·네덜란드 등)</td><td>진입로에만 빨강·초록 신호등, "초록 한 번에 1대"</td><td>진입로 신호등. 본선엔 없음</td></tr>
+    <tr class="ours"><td>우리 제안</td><td>법 개정 + 교대 합류 그림 표지 + 실선·끝 점선·엇갈린 화살표 노면 표시</td><td>없음. 표지 교체와 도색만</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:14px">해외 사례는 각국 법령과 도로청 공개 자료를 요약한 거예요.</p>
+ </div>
+</section>
+
+<section class="band" id="law">
+ <div class="wrap">
+  <h2>표지만으로는 부족해요: 법도 같이 바꿔야 해요</h2>
+  <p>지금 법대로라면 끝까지 가서 교대로 들어간 차가 사고 때 가해자가 돼요. 진로를 바꾼 쪽 과실이 크고, 끼어들기 위반은 교통사고처리특례법상 12대 중과실이에요. 법이 그대로면 "끝까지 가세요"라는 표지를 아무도 따르지 않아요.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>조항</th><th>지금</th><th>바꾼 뒤</th></tr></thead>
+   <tbody>
+    <tr class="ours"><td>지퍼식 합류 조항 (신설)</td><td>없음. 관행·매너일 뿐</td><td>정체로 차로가 줄어들면 차로 끝 점선 구간에서 한 대씩 번갈아 합류하고, 본선 차는 한 대씩 들어오게 양보해야 함. 독일 StVO 제7조 제4항 참고</td></tr>
+    <tr><td>제19조 제3항 진로 변경</td><td>옆 차로 흐름을 방해하면 진로 변경 금지</td><td>지퍼식 합류는 예외</td></tr>
+    <tr><td>제23조 끼어들기 금지</td><td>서행·정지한 차 앞 끼어들기 금지. 12대 중과실</td><td>지퍼식 합류는 끼어들기가 아님을 명시</td></tr>
+    <tr><td>제65조 제1항 고속도로 진입</td><td>진입하는 차는 본선 통행을 방해하면 안 됨</td><td>정체 시 교대 합류는 허용. 본선은 한 대씩 양보</td></tr>
+    <tr><td>시행규칙 안전표지 · 노면표시</td><td>합류부엔 역삼각형 '양보' 표지</td><td>교대 합류 표지와 엇갈린 화살표 노면표시 신설. 지퍼식 구간은 '양보' 표지 대체</td></tr>
+    <tr><td>과실비율 인정기준 (손해보험협회)</td><td>진로를 바꾼 합류차 과실이 큼</td><td>교대 합류를 지킨 합류차는 감경, 양보하지 않은 본선차는 가산</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:14px">조문 내용은 공개 자료를 바탕으로 요약했어요. 제출 전에 국가법령정보센터 원문으로 확인해야 해요.</p>
+ </div>
+</section>
+
+<section class="band alt" id="more">
+ <div class="wrap">
+  <h2>그래도 안 지켜지는 곳에만 장비를 더해요</h2>
+  <p>전국은 표지와 페인트로 하고, 효과를 본 뒤 상습 정체 합류부에만 단계적으로 더해요.</p>
+  <div class="opts">
+   <div class="main"><span class="tag">본안</span><h3>법 + 표지 + 페인트</h3><p>교대 합류 그림 표지, 실선과 끝 점선, '끝까지' 글자와 엇갈린 화살표. 전기 설비 없음.</p></div>
+   <div><span class="tag">보완 1</span><h3>합류차선 타이머 신호등</h3><p>합류차선 끝에만 빨강·초록 신호등을 달고, 막히는 시간대에만 초록 약 1초씩 줘요. "초록 한 번에 1대" 표지를 붙이면 따라 들어가는 차는 신호위반이에요. 본선엔 신호가 없어요.</p></div>
+   <div><span class="tag">보완 2</span><h3>깜빡이는 좌우 화살표</h3><p>좌우 화살표가 번갈아 켜지는 표시판. 강제력은 없지만 태양광으로 돌아가 공사 구간 같은 임시 합류부에 쓰기 좋아요.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="draft">
+ <div class="wrap">
+  <h2>제안서 초안</h2>
+  <p>KDI 정책 아이디어 등록 시스템의 제안하기 칸에 그대로 붙여 넣을 수 있게 정리했어요.</p>
+  <button id="copy" type="button">초안 복사</button> <span id="copied" class="note" aria-live="polite"></span>
+  <pre id="draftText">제목: 고속도로 합류차선 '지퍼식 합류' 도입: 표지·노면 표시와 도로교통법 개정
+
+1. 문제
+- 합류차선이 끝까지 이어져 있어도, 끝까지 가서 들어오는 차를 '얌체'로 보는 인식 때문에 끝나기 한참 전부터 제각각 끼어듦.
+- 끼어든 지점부터 합류차선 끝까지는 아무도 쓰지 못하는 빈 공간이 되어 도로 용량이 낭비되고, 본선 대기열만 길어짐.
+- 여러 지점에서 끼어들어 본선이 감속·정지를 반복하고, 급제동·시비·접촉사고 위험이 커짐.
+- 현행 도로교통법(제19조 제3항 진로 변경, 제23조 끼어들기 금지, 제65조 제1항 고속도로 진입)과 합류부 '양보' 표지 때문에, 끝까지 가서 교대로 합류한 운전자가 사고 시 가해자로 취급됨. 끼어들기 위반은 교통사고처리특례법상 12대 중과실에 해당함.
+
+2. 해외 사례
+- 독일: 도로교통령(StVO) 제7조 제4항에 지퍼식 합류를 의무로 규정하고, 고정 표지로 안내함. 오스트리아·스위스도 법에 명시.
+- 영국·네덜란드: "차례로 합류" 표지와 운전 교육.
+- 미국: 공사 구간에서 정체를 감지하면 'USE BOTH LANES', 'TAKE TURNS / MERGE HERE' 전광판을 켬.
+- 대부분 별도 신호 장비 없이 법과 표지로 운영함.
+
+3. 제안
+(1) 도로교통법 개정
+ - 지퍼식 합류 조항 신설: 정체로 차로가 줄어들면 차로 끝 점선 구간에서 한 대씩 번갈아 합류하고, 본선 차는 한 대씩 들어오게 양보해야 함.
+ - 제19조 제3항, 제23조, 제65조 제1항에 지퍼식 합류 예외를 둠.
+ - 시행규칙에 교대 합류 표지와 엇갈린 화살표 노면표시를 신설하고, 지퍼식 구간에서는 '양보' 표지를 대체함.
+ - 손해보험협회 과실비율 인정기준을 고쳐, 교대 합류를 지킨 합류차는 과실을 줄이고 양보하지 않은 본선차는 과실을 더함.
+(2) 표지·노면 표시 (전기 설비 없이 표지 교체와 도색만으로 시행)
+ - 본선과 합류차선 사이 차선을 합류 직전까지 실선으로 바꿔 중간 끼어들기를 금지하고, 끝 30~50m만 점선으로 둠.
+ - 합류차선 바닥에 '끝까지' 글자와 직진 화살표를 반복해 칠하고, 끝 점선 구간에는 양쪽 차로에 화살표를 지퍼 이빨처럼 엇갈리게 칠함.
+ - 두 줄의 차가 한 대씩 엇갈려 한 줄이 되는 그림과 "끝까지 가서 교대" 문구의 교대 합류 표지를 합류 1km 앞(예고)과 합류 지점에 세움.
+(3) 교육·홍보
+ - 운전면허 교육과 캠페인으로 "끝까지 가서 교대하는 것이 올바른 방법"이라는 인식을 퍼뜨림.
+(4) 보완책 (그래도 지켜지지 않는 상습 정체 합류부에만)
+ - 합류차선 끝에만 타이머 신호등을 두고, 막히는 시간대에만 초록 약 1초씩 "초록 한 번에 1대"로 운영함. 본선에는 신호를 두지 않음.
+ - 공사 구간 등 임시 합류부에는 좌우 화살표가 번갈아 켜지는 태양광 표시판을 활용함.
+
+4. 기대효과
+- 같은 차가 두 차로에 나눠 서므로 대기열이 짧아지고, 뒤쪽 나들목·진입로까지 막히는 일이 줄어듦.
+- 끼어드는 지점이 끝 점선 구간 한 곳으로 줄어 본선 흐름이 안정되고 급제동·사고가 줄어듦.
+- 규칙을 법과 표지가 정해 주므로 끼어들기 시비가 줄고, 규칙을 지킨 운전자가 법적으로 보호받음.
+- 표지 교체와 도색만으로 시행할 수 있어 비용이 매우 적음.</pre>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap"><p>KDI 정책 아이디어 제안 「고속도로 합류차선 지퍼식 합류 도입」 첨부용 구현도</p></div></footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const {W,H,GX,MY,RY,LEN}=ZipK;
+const DASH=GX-110;
+const MODES={
+ now:{policy:'now',rate:[0.95,0.95],vmax:70,exitV:38},
+ jam:{policy:'zip',rate:[0.95,0.95],vmax:70,exitV:38},
+ free:{policy:'free',rate:[2.6,3.3],vmax:78,exitV:78},
+ cmp:{rate:[2.4,2.4],vmax:70,exitV:38,seed:11}
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function View(cv,opt){
+ const ctx=cv.getContext('2d');
+ let sim=null,vx0=0,vw=W,sc=1,dpr=1;
+ const y0=opt.y0||0,y1=opt.y1||H;
+ function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+ function txt(s,x,y,size,col,align,weight){
+  ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';
+  ctx.font=`${weight||500} ${Math.max(size,(size-1.5)/sc)}px "Noto Sans KR",sans-serif`;ctx.fillText(s,x,y);
+ }
+ function arrow(x,y,ang,col){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(-14,-3);ctx.lineTo(2,-3);ctx.lineTo(2,-8);ctx.lineTo(14,0);ctx.lineTo(2,8);ctx.lineTo(2,3);ctx.lineTo(-14,3);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ function car(c){
+  const ang=Math.max(-0.5,Math.min(0.5,Math.atan2(c.vy,Math.max(c.v,25))));
+  ctx.save();ctx.translate(c.x-LEN/2,c.y);ctx.rotate(ang);
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(-LEN/2+1.5,-6,LEN,15,4);ctx.fill();
+  ctx.fillStyle=c.col;rr(-LEN/2,-7.5,LEN,15,4);ctx.fill();
+  ctx.fillStyle='rgba(20,28,36,.75)';rr(LEN/2-9,-5.5,5,11,1.5);ctx.fill();
+  ctx.fillStyle='rgba(20,28,36,.45)';rr(-LEN/2+3,-5,4,10,1.5);ctx.fill();
+  ctx.restore();
+ }
+ function zipSign(x,y){
+  ctx.fillStyle='#4a5157';ctx.fillRect(x-2,y+30,4,24);
+  ctx.fillStyle='#0a6b45';rr(x-26,y-30,52,60,5);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(x-22,y-26,44,52,3);ctx.stroke();
+  ctx.fillStyle='#fff';
+  for(const [cx,cy] of[[-9,16],[-9,6],[9,16],[9,6],[2,-4],[-2,-12],[2,-20]])ctx.fillRect(x+cx-4,y+cy-3,8,6);
+ }
+ function yieldSign(x,y){
+  ctx.fillStyle='#4a5157';ctx.fillRect(x-2,y+14,4,24);
+  ctx.fillStyle='#d62828';ctx.beginPath();ctx.moveTo(x-22,y-18);ctx.lineTo(x+22,y-18);ctx.lineTo(x,y+18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-14,y-13);ctx.lineTo(x+14,y-13);ctx.lineTo(x,y+9);ctx.closePath();ctx.fill();
+ }
+ function draw(){
+  if(!sim)return;
+  const zipRule=sim.o.policy!=='now';
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,-vx0*dpr*sc,-y0*dpr*sc);
+  ctx.fillStyle='#15181b';ctx.fillRect(vx0,y0,vw,y1-y0);
+  ctx.fillStyle='#1c2622';ctx.fillRect(vx0,y0,vw,112-y0);ctx.fillRect(vx0,228,vw,y1-228);
+  ctx.fillStyle='#2b3034';
+  ctx.fillRect(-60,120,W+120,50);ctx.fillRect(-60,170,GX+60,50);
+  ctx.beginPath();ctx.moveTo(GX,170);ctx.lineTo(GX+80,170);ctx.lineTo(GX,220);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#3a4045';ctx.fillRect(-60,112,W+120,8);
+  ctx.beginPath();ctx.moveTo(-60,220);ctx.lineTo(GX,220);ctx.lineTo(GX+80,170);ctx.lineTo(W+60,170);ctx.lineTo(W+60,178);ctx.lineTo(GX+84,178);ctx.lineTo(GX+4,228);ctx.lineTo(-60,228);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e9edf0';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-60,120);ctx.lineTo(W+60,120);ctx.moveTo(-60,220);ctx.lineTo(GX,220);ctx.lineTo(GX+80,170);ctx.lineTo(W+60,170);ctx.stroke();
+  if(zipRule){
+   ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-60,170);ctx.lineTo(DASH,170);ctx.stroke();
+   ctx.lineWidth=2.5;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(DASH,170);ctx.lineTo(GX,170);ctx.stroke();ctx.setLineDash([]);
+   for(const x of[150,360])txt('끝까지',x,195,13,'rgba(255,255,255,.85)','center',900);
+   for(const x of[230,440])arrow(x,195,0,'rgba(255,255,255,.85)');
+   arrow(DASH+30,145,0,'#f2b705');arrow(DASH+80,145,0,'#f2b705');
+   arrow(DASH+55,195,-0.5,'#f2b705');arrow(DASH+97,190,-0.5,'#f2b705');
+  }else{
+   ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(-60,170);ctx.lineTo(GX,170);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='rgba(251,146,60,.10)';ctx.fillRect(GX-470,170,380,50);
+   ctx.strokeStyle='rgba(251,146,60,.5)';ctx.setLineDash([4,4]);ctx.lineWidth=1.2;ctx.strokeRect(GX-470,170,380,50);ctx.setLineDash([]);
+  }
+  ctx.strokeStyle='rgba(242,183,5,.55)';ctx.setLineDash([4,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(GX,122);ctx.lineTo(GX,218);ctx.stroke();ctx.setLineDash([]);
+  for(const q of[2,1,0])for(const c of sim.cars[q])car(c);
+  if(zipRule){
+   zipSign(GX-20,262);
+   if(!opt.compact){zipSign(240,66);txt('교대 합류 표지 (예고)',282,66,12,'#aab3bb','left');txt('교대 합류 표지',GX+16,262,12,'#aab3bb','left');
+    txt('실선: 중간 끼어들기 금지',DASH-150,238,12,'#e9edf0','center',700);txt('끝 점선: 여기서만 교대',DASH+55,104,12,'#f2b705','center',700);}
+  }else{
+   yieldSign(GX-20,262);
+   if(!opt.compact){txt('앞에서부터 여기저기서 끼어들기',GX-280,238,12,'#fb923c','center',700);txt('끝쪽은 비어 있음',GX-40,104,12,'#aab3bb','center',500);txt("'양보' 표지",GX+8,262,12,'#aab3bb','left');}
+  }
+  if(!opt.compact){
+   ctx.fillStyle='rgba(21,24,27,.8)';rr(vx0+8,134,44,22,5);ctx.fill();rr(vx0+8,184,64,22,5);ctx.fill();
+   txt('본선',vx0+30,145,12,'#e9edf0','center',700);txt('합류차선',vx0+40,195,12,'#f6b26b','center',700);
+  }
+ }
+ function size(){
+  const w=cv.clientWidth||700;dpr=window.devicePixelRatio||1;
+  if(!opt.full&&w<620){vx0=300;vw=660;}else{vx0=0;vw=W;}
+  sc=w/vw;const h=Math.round((y1-y0)*sc);
+  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  draw();
+ }
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ return{draw,size,set(s){sim=s;draw();}};
+}
+
+const statusEl=document.getElementById('status'),seqEl=document.getElementById('seq'),playBtn=document.getElementById('play');
+const hero=View(document.getElementById('cv'),{y0:20,y1:310});
+let mode='jam',sim,running=!reduce;
+const MSG={
+ now:s=>`지금 방식: 차선이 점선이고 합류 지점엔 '양보' 표지뿐이라, 합류차선 차들이 <b>훨씬 앞에서부터 여기저기서</b> 끼어들어요. 본선이 그때마다 멈칫하고, <b>합류 지점 쪽 합류차선은 비어</b> 있어요.`,
+ jam:s=>`막혀서 두 줄 모두 <b>실선 구간은 그대로</b> 달리고, <b>끝 점선 구간에서 한 대씩 번갈아</b> 들어가요. 지금은 <b>${s.token===0?'본선':'합류차선'}</b> 차례예요.`,
+ free:s=>`안 막히면 따로 할 일이 없어요. 합류차선 끝 점선 구간에서 <b>평소처럼 빈틈으로</b> 합류해요.`
+};
+let lastMsg='',lastSeq='';
+function ui(){
+ const m=MSG[mode](sim);if(m!==lastMsg){statusEl.innerHTML=m;lastMsg=m;}
+ const s=sim.hist.join('');if(s!==lastSeq){seqEl.innerHTML=sim.hist.map(l=>`<span class="chip ${l?'r':'m'}">${l?'합류':'본선'}</span>`).join('');lastSeq=s;}
+}
+function warm(s,sec){for(let i=0;i<sec*30;i++)s.step(1/30);}
+function setMode(m){
+ mode=m;
+ for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.m===m);
+ sim=ZipSim(Object.assign({seed:7},MODES[m]));warm(sim,20);hero.set(sim);ui();
+}
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>setMode(b.dataset.m));
+function syncPlay(){playBtn.textContent=running?'일시정지':'재생';playBtn.setAttribute('aria-pressed',running);}
+playBtn.addEventListener('click',()=>{running=!running;syncPlay();});
+syncPlay();setMode('jam');
+
+const A=ZipSim(Object.assign({policy:'now'},MODES.cmp)),B=ZipSim(Object.assign({policy:'zip'},MODES.cmp));
+warm(A,90);warm(B,90);
+const vA=View(document.getElementById('cvA'),{full:true,compact:true,y0:100,y1:300}),vB=View(document.getElementById('cvB'),{full:true,compact:true,y0:100,y1:300});
+vA.set(A);vB.set(B);
+let eA=A.queue(),eB=B.queue(),pairOn=false,acc=0;
+const io=new IntersectionObserver(es=>{pairOn=es.some(e=>e.isIntersecting);});
+io.observe(document.getElementById('vs'));
+function meters(){
+ const top=Math.max(800,eA,eB);
+ document.getElementById('qA').style.width=(eA/top*100).toFixed(1)+'%';
+ document.getElementById('qB').style.width=(eB/top*100).toFixed(1)+'%';
+ document.getElementById('qAt').textContent=`차 약 ${Math.round(eA/33)}대분`;
+ document.getElementById('qBt').textContent=`차 약 ${Math.round(eB/33)}대분`;
+}
+meters();
+
+let prev=0;
+function loop(ts){
+ const dt=Math.min(0.05,(ts-prev)/1000||0);prev=ts;
+ if(running){
+  sim.step(dt);hero.draw();ui();
+  if(pairOn){
+   A.step(dt);B.step(dt);vA.draw();vB.draw();
+   eA+=(A.queue()-eA)*Math.min(1,dt/4);eB+=(B.queue()-eB)*Math.min(1,dt/4);
+   acc+=dt;if(acc>0.5){acc=0;meters();}
+  }
+ }
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.getElementById('copy').addEventListener('click',async()=>{
+ const o=document.getElementById('copied');
+ try{await navigator.clipboard.writeText(document.getElementById('draftText').textContent);o.textContent='복사했어요';}
+ catch(e){o.textContent='복사가 막혀 있어요. 글을 직접 선택해 복사해 주세요';}
+});
+if(document.fonts)document.fonts.ready.then(()=>{hero.draw();vA.draw();vB.draw();});
+}
+</script>
+</body>
+</html>
