@@ -45,8 +45,10 @@ function ZipSim(o){
   var yl={};
   if(now)for(i=0;i<mer.length;i++){
    c=mer[i];if(!(c.x>=c.xm-70))continue;
-   for(var j=0;j<main.length;j++)if(main[j].x<c.x){
-    if(c.x-main[j].x<90){var v=c.x-LEN-26;yl[j]=yl[j]===undefined?v:Math.min(yl[j],v);}
+   // 옆에 나란히 있어 멈출 수 없는 차는 그냥 보내고, 그 뒤에서 아직 멈출 수 있는 첫 차가 양보함
+   var v=c.x-LEN-26;
+   for(var j=0;j<main.length;j++)if(main[j].x<v+2){
+    if(c.x-main[j].x<120)yl[j]=yl[j]===undefined?v:Math.min(yl[j],v);
     break;
    }
   }
