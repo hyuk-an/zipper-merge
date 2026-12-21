@@ -41,12 +41,12 @@ function ZipSim(o){
   }
   var pm=permits(),now=o.policy==='now';
   var main=S.cars[0],mer=S.cars[1],i,c,lim;
-  // 지금 방식: 끼어들 자리를 찾는 합류차선 차 바로 뒤의 본선 차는 양보함
+  // 지금 방식: 합류차선 차는 끼어들 지점(xm) 70px 앞부터 빈틈이 있으면 달리던 속도 그대로 끼어들고, 없으면 xm에서 멈춰 기다림. 그 바로 뒤 본선 차는 양보함
   var yl={};
   if(now)for(i=0;i<mer.length;i++){
-   c=mer[i];if(!(c.x>=c.xm-1))continue;
+   c=mer[i];if(!(c.x>=c.xm-70))continue;
    for(var j=0;j<main.length;j++)if(main[j].x<c.x){
-    if(c.x-main[j].x<90){var v=c.x-LEN-GAP;yl[j]=yl[j]===undefined?v:Math.min(yl[j],v);}
+    if(c.x-main[j].x<90){var v=c.x-LEN-26;yl[j]=yl[j]===undefined?v:Math.min(yl[j],v);}
     break;
    }
   }
@@ -64,11 +64,12 @@ function ZipSim(o){
   }
   if(now){
    for(i=mer.length-1;i>=0;i--){
-    c=mer[i];if(!(c.x>=c.xm-1))continue;
+    c=mer[i];if(!(c.x>=c.xm-70))continue;
     var ahead=null,behind=null;
     for(var j2=0;j2<main.length;j2++){if(main[j2].x>=c.x)ahead=main[j2];else{behind=main[j2];break;}}
-    if((!ahead||ahead.x-LEN-3>=c.x)&&(!behind||c.x-LEN-3>=behind.x)){
-     mer.splice(i,1);insertMain(c);S.cut++;
+    // 앞차·뒤차 모두와 넉넉한 간격이 있을 때만 끼어듦
+    if((!ahead||ahead.x-LEN-14>=c.x)&&(!behind||c.x-LEN-22>=behind.x)){
+     mer.splice(i,1);c.cut=true;insertMain(c);S.cut++;
     }
    }
   }
@@ -83,7 +84,13 @@ function ZipSim(o){
   while(e[0]&&e[0].x>ZipK.W+60)e.shift();
   while(S.passed.length&&S.passed[0]<S.t-60)S.passed.shift();
   for(var q=0;q<3;q++)for(i=0;i<S.cars[q].length;i++){
-   c=S.cars[q][i];var ty=q===1?RY:MY,dy=ty-c.y,st=75*dt;
+   c=S.cars[q][i];
+   if(q===2&&c.from===1&&!c.cut){
+    // 끝에서 합류하는 차는 테이퍼를 따라 천천히 옆으로 옮김: 뒷부분이 합류 지점을 지난 뒤에야 본선에 걸침
+    var f=Math.max(0,Math.min(1,(c.x-GX)/90));f=f*f*(3-2*f);
+    var ny=RY+(MY-RY)*f;c.vy=dt?(ny-c.y)/dt:0;c.y=ny;continue;
+   }
+   var ty=q===1?RY:MY,dy=ty-c.y,st=75*dt;
    var d=Math.max(-st,Math.min(st,dy));c.y+=d;c.vy=dt?d/dt:0;
   }
   S.disp=o.policy==='zip'?[0,1].map(function(l){return near(l)?(turn(l)?'go':'wait'):'off';}):['off','off'];

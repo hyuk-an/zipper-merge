@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>지퍼식 합류 구현도</title>
-<meta name="claude:search" content="고속도로 합류차선 끝에서 두 차로가 한 대씩 번갈아 들어가는 지퍼식 합류를, 그림 표지와 페인트 노면 표시, 도로교통법 개정으로 저비용에 도입하자는 제안의 구현도. 차들이 움직이는 도로 애니메이션으로 지금의 중간중간 끼어들기 방식과 지퍼식을 바꿔 보거나 나란히 비교할 수 있다. 표지·노면 표시 시안, 배치안, 해외 사례, 법 개정표, 복사할 수 있는 제안서 초안이 있다. 교대 합류, 지퍼 룰, 동적 지연 합류와 비슷하다.">
+<meta name="claude:search" content="고속도로 합류차선 끝에서 두 차로가 한 대씩 번갈아 들어가는 지퍼식 합류를, 그림 표지와 페인트 노면 표시, 도로교통법 개정으로 저비용에 도입하자는 제안의 구현도. 차들이 움직이는 도로 애니메이션으로 지금의 중간중간 끼어들기 방식과 지퍼식을 바꿔 보거나 나란히 비교할 수 있다. 표지·노면 표시 시안, 배치안, 해외 사례, 법 개정 필요성이 있다. 교대 합류, 지퍼 룰, 동적 지연 합류와 비슷하다.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#424245);--panel:light-dark(#f5f5f7,#161617);--card:light-dark(#ffffff,#1d1d1f);--track:light-dark(#e8e8ed,#2c2c2e);--blue:light-dark(#0071e3,#2997ff);--sign:#0a6b45;--signInk:light-dark(#0a6b45,#4cc98d);--bad:light-dark(#d4570f,#ff9f0a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,10 +65,6 @@ tr.ours td{color:var(--signInk)}
 .verdict p,.place p{font-size:16px;color:var(--mute);margin:0}
 .place strong{color:var(--ink);display:block;font-weight:600;margin-bottom:4px}
 .note{font-size:14px;color:var(--mute)}
-.copyrow{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:28px}
-#copy{font:inherit;font-size:17px;min-height:44px;padding:10px 22px;border-radius:999px;border:0;background:var(--blue);color:#fff;cursor:pointer}
-#copy:hover{filter:brightness(1.08)}
-pre#draftText{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--card);border-radius:28px;padding:clamp(24px,4vw,48px);margin:32px auto 0;max-width:820px}
 footer.band{background:var(--panel);padding-block:24px}
 footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
 @media(max-width:700px){.kit{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:6em minmax(0,1fr) 6.5em}nav.scroll{justify-content:flex-start;gap:22px}}
@@ -105,7 +101,7 @@ footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
 </header>
 
 <nav class="scroll" aria-label="목차">
- <a href="#kit">표지·노면 시안</a><a href="#place">배치안</a><a href="#abroad">해외 사례</a><a href="#law">법 개정</a><a href="#draft">제안서 초안</a>
+ <a href="#kit">표지·노면 시안</a><a href="#place">배치안</a><a href="#abroad">해외 사례</a><a href="#law">법 개정</a>
 </nav>
 
 <section class="band alt" id="kit">
@@ -187,61 +183,6 @@ footer .wrap>p{font-size:12px;color:var(--mute);margin:0 auto;text-align:center}
  <div class="wrap">
   <h2>법 개정</h2>
   <p>현행법에서는 끝까지 가서 교대로 합류한 차가 사고 시 가해자로 취급된다. 진로를 바꾼 쪽 과실이 크고, 끼어들기 위반은 교통사고처리특례법상 12대 중과실이다. 표지 도입과 함께 법 개정이 필요하다.</p>
-  <div class="scroll tcard">
-  <table class="stack">
-   <thead><tr><th>조항</th><th>지금</th><th>바꾼 뒤</th></tr></thead>
-   <tbody>
-    <tr class="ours"><td>지퍼식 합류 조항 (신설)</td><td>없음. 관행·매너일 뿐</td><td>정체로 차로가 줄어들면 차로 끝 점선 구간에서 한 대씩 번갈아 합류하고, 본선 차는 한 대씩 들어오게 양보해야 함. 독일 StVO 제7조 제4항 참고</td></tr>
-    <tr><td>제19조 제3항 진로 변경</td><td>옆 차로 흐름을 방해하면 진로 변경 금지</td><td>지퍼식 합류는 예외</td></tr>
-    <tr><td>제23조 끼어들기 금지</td><td>서행·정지한 차 앞 끼어들기 금지. 12대 중과실</td><td>지퍼식 합류는 끼어들기가 아님을 명시</td></tr>
-    <tr><td>제65조 제1항 고속도로 진입</td><td>진입하는 차는 본선 통행을 방해하면 안 됨</td><td>정체 시 교대 합류는 허용. 본선은 한 대씩 양보</td></tr>
-    <tr><td>시행규칙 안전표지 · 노면표시</td><td>합류부엔 역삼각형 '양보' 표지</td><td>교대 합류 표지와 엇갈린 화살표 노면표시 신설. 지퍼식 구간은 '양보' 표지 대체</td></tr>
-    <tr><td>과실비율 인정기준 (손해보험협회)</td><td>진로를 바꾼 합류차 과실이 큼</td><td>교대 합류를 지킨 합류차는 감경, 양보하지 않은 본선차는 가산</td></tr>
-   </tbody>
-  </table>
-  </div>
- </div>
-</section>
-
-<section class="band alt" id="draft">
- <div class="wrap">
-  <h2>제안서 초안</h2>
-  <div class="copyrow"><button id="copy" type="button">초안 복사</button><span id="copied" class="note" aria-live="polite"></span></div>
-  <pre id="draftText">제목: 고속도로 합류차선 '지퍼식 합류' 도입: 표지·노면 표시와 도로교통법 개정
-
-1. 문제
-- 합류차선이 끝까지 이어져 있어도, 끝까지 가서 들어오는 차를 '얌체'로 보는 인식 때문에 끝나기 한참 전부터 제각각 끼어듦.
-- 끼어든 지점부터 합류차선 끝까지는 아무도 쓰지 못하는 빈 공간이 되어 도로 용량이 낭비되고, 본선 대기열만 길어짐.
-- 여러 지점에서 끼어들어 본선이 감속·정지를 반복하고, 급제동·시비·접촉사고 위험이 커짐.
-- 현행 도로교통법(제19조 제3항 진로 변경, 제23조 끼어들기 금지, 제65조 제1항 고속도로 진입)과 합류부 '양보' 표지 때문에, 끝까지 가서 교대로 합류한 운전자가 사고 시 가해자로 취급됨. 끼어들기 위반은 교통사고처리특례법상 12대 중과실에 해당함.
-
-2. 해외 사례
-- 독일: 도로교통령(StVO) 제7조 제4항에 지퍼식 합류를 의무로 규정하고, 고정 표지로 안내함. 오스트리아·스위스도 법에 명시.
-- 영국·네덜란드: "차례로 합류" 표지와 운전 교육.
-- 미국: 공사 구간에서 정체를 감지하면 'USE BOTH LANES', 'TAKE TURNS / MERGE HERE' 전광판을 켬.
-- 대부분 별도 신호 장비 없이 법과 표지로 운영함.
-
-3. 제안
-(1) 도로교통법 개정
- - 지퍼식 합류 조항 신설: 정체로 차로가 줄어들면 차로 끝 점선 구간에서 한 대씩 번갈아 합류하고, 본선 차는 한 대씩 들어오게 양보해야 함.
- - 제19조 제3항, 제23조, 제65조 제1항에 지퍼식 합류 예외를 둠.
- - 시행규칙에 교대 합류 표지와 엇갈린 화살표 노면표시를 신설하고, 지퍼식 구간에서는 '양보' 표지를 대체함.
- - 손해보험협회 과실비율 인정기준을 고쳐, 교대 합류를 지킨 합류차는 과실을 줄이고 양보하지 않은 본선차는 과실을 더함.
-(2) 표지·노면 표시 (전기 설비 없이 표지 교체와 도색만으로 시행)
- - 본선과 합류차선 사이 차선을 합류 직전까지 실선으로 바꿔 중간 끼어들기를 금지하고, 끝 30~50m만 점선으로 둠.
- - 합류차선 바닥에 직진 화살표를 반복해 칠하고, 끝 점선 구간에는 양쪽 차로에 화살표를 지퍼 이빨처럼 엇갈리게 칠함.
- - 두 차로가 한 차로로 합쳐지는 그림의 파란 지시표지에 "교대 합류" 보조표지를 단 교대 합류 표지를 합류 1km 앞(예고)과 합류 지점에 세움.
-(3) 교육·홍보
- - 운전면허 교육과 캠페인으로 "끝까지 가서 교대하는 것이 올바른 방법"이라는 인식을 퍼뜨림.
-(4) 보완책 (그래도 지켜지지 않는 상습 정체 합류부에만)
- - 합류차선 끝에만 타이머 신호등을 두고, 막히는 시간대에만 초록 약 1초씩 "초록 한 번에 1대"로 운영함. 본선에는 신호를 두지 않음.
- - 공사 구간 등 임시 합류부에는 좌우 화살표가 번갈아 켜지는 태양광 표시판을 활용함.
-
-4. 기대효과
-- 같은 차가 두 차로에 나눠 서므로 대기열이 짧아지고, 뒤쪽 나들목·진입로까지 막히는 일이 줄어듦.
-- 끼어드는 지점이 끝 점선 구간 한 곳으로 줄어 본선 흐름이 안정되고 급제동·사고가 줄어듦.
-- 규칙을 법과 표지가 정해 주므로 끼어들기 시비가 줄고, 규칙을 지킨 운전자가 법적으로 보호받음.
-- 표지 교체와 도색만으로 시행할 수 있어 비용이 매우 적음.</pre>
  </div>
 </section>
 
@@ -320,11 +261,11 @@ function View(cv,opt){
   ctx.strokeStyle='rgba(242,183,5,.55)';ctx.setLineDash([4,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(GX,122);ctx.lineTo(GX,218);ctx.stroke();ctx.setLineDash([]);
   for(const q of[2,1,0])for(const c of sim.cars[q])car(c);
   if(zipRule){
-   zipSign(GX-20,262);
+   zipSign(GX-20,250);
    if(!opt.compact){zipSign(240,66);txt('교대 합류 표지 (예고)',290,66,12,'#aab3bb','left');txt('교대 합류 표지',GX+20,262,12,'#aab3bb','left');
     txt('실선: 중간 끼어들기 금지',DASH-150,238,12,'#e9edf0','center',700);txt('끝 점선: 여기서만 교대',DASH+55,104,12,'#f2b705','center',700);}
   }else{
-   yieldSign(GX-20,262);
+   yieldSign(GX-20,250);
    if(!opt.compact){txt('앞에서부터 여기저기서 끼어들기',GX-280,238,12,'#fb923c','center',700);txt('끝쪽은 비어 있음',GX-40,104,12,'#aab3bb','center',500);txt("'양보' 표지",GX+8,262,12,'#aab3bb','left');}
   }
   if(!opt.compact){
@@ -345,7 +286,7 @@ function View(cv,opt){
 
 const playBtn=document.getElementById('play');
 let running=!reduce,A,B,eA=0,eB=0,acc=0;
-const vA=View(document.getElementById('cvA'),{full:true,compact:true,y0:100,y1:300}),vB=View(document.getElementById('cvB'),{full:true,compact:true,y0:100,y1:300});
+const vA=View(document.getElementById('cvA'),{full:true,compact:true,y0:104,y1:274}),vB=View(document.getElementById('cvB'),{full:true,compact:true,y0:104,y1:274});
 function warm(s,sec){for(let i=0;i<sec*30;i++)s.step(1/30);}
 function meters(){
  const top=Math.max(800,eA,eB);
@@ -376,11 +317,6 @@ function loop(ts){
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-document.getElementById('copy').addEventListener('click',async()=>{
- const o=document.getElementById('copied');
- try{await navigator.clipboard.writeText(document.getElementById('draftText').textContent);o.textContent='복사했어요';}
- catch(e){o.textContent='복사가 막혀 있어요. 글을 직접 선택해 복사해 주세요';}
-});
 if(document.fonts)document.fonts.ready.then(()=>{vA.draw();vB.draw();});
 }
 </script>
